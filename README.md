@@ -131,6 +131,14 @@ Tahapan pengerjaan proyek meliputi:
 9. **Data Visualization and Business Insights**  
    Menyajikan hasil analisis dalam bentuk visualisasi, interpretasi, dan rekomendasi bisnis.
 
+## Referensi
+
+- [Open e-commerce 1.0 – Harvard Dataverse](https://doi.org/10.7910/DVN/YGLYDY)
+- [Open e-commerce 1.0 – Scientific Data](https://doi.org/10.1038/s41597-024-03329-6)
+- [Apache Hadoop Documentation](https://hadoop.apache.org/docs/r3.4.2/)
+- [Apache Spark Documentation](https://spark.apache.org/docs/)
+- [Docker Documentation](https://docs.docker.com/)
+
 ## Teknologi
 
 <picture><img alt="Docker" src="https://img.shields.io/badge/Docker-7895B2?style=flat&logo=docker&logoColor=white"></picture>
@@ -150,11 +158,3 @@ Tahapan pengerjaan proyek meliputi:
 <picture><img alt="Visual Studio Code" src="https://img.shields.io/badge/Visual%20Studio%20Code-70A9A1?style=flat&logo=visualstudiocode&logoColor=white"></picture>
 <picture><img alt="GitHub" src="https://img.shields.io/badge/GitHub-8C899B?style=flat&logo=github&logoColor=white"></picture>
 
-## Referensi
-
-
-- [Open e-commerce 1.0 – Harvard Dataverse](https://doi.org/10.7910/DVN/YGLYDY)
-- [Open e-commerce 1.0 – Scientific Data](https://doi.org/10.1038/s41597-024-03329-6)
-- [Apache Hadoop Documentation](https://hadoop.apache.org/docs/r3.4.2/)
-- [Apache Spark Documentation](https://spark.apache.org/docs/)
-- [Docker Documentation](https://docs.docker.com/)
