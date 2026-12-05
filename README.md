@@ -58,9 +58,12 @@ Kedua dataset utama diintegrasikan menggunakan atribut `Survey ResponseID` denga
 
 ## Pertanyaan Bisnis
 
-1. Bagaimana tren nilai dan kuantitas pembelian konsumen Amazon dari waktu ke waktu berdasarkan kelompok usia?
-2. Kategori produk apa yang paling diminati oleh setiap kelompok usia?
-3. Bagaimana perbedaan rata-rata pengeluaran konsumen berdasarkan kelompok pendapatan?
+1. Bagaimana perbedaan preferensi kategori produk berdasarkan kelompok usia konsumen Amazon?
+2. Bagaimana perbedaan tingkat pendapatan rumah tangga berkaitan dengan pengeluaran dan frekuensi pembelian konsumen Amazon?
+3. Bagaimana perbedaan pola pembelian dan preferensi kategori produk berdasarkan jenis kelamin konsumen Amazon?
+4. Bagaimana perubahan tren pembelian konsumen Amazon selama periode 2018–2022 berdasarkan kelompok usia dan tingkat pendapatan?
+5. Segmen konsumen berdasarkan usia dan tingkat pendapatan manakah yang memiliki nilai pembelian dan frekuensi pembelian tertinggi?
+6. Bagaimana perbedaan preferensi kategori produk dan rata-rata pengeluaran konsumen berdasarkan wilayah tempat tinggal dan tingkat pendapatan?
 
 ## Arsitektur Sistem
 
