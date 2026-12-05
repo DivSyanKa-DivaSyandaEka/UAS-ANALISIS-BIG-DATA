@@ -1,0 +1,22 @@
+# Raw datasets
+/data/*
+!/data/.gitkeep
+
+# Generated outputs
+/output/
+*.parquet
+
+# Python environment
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+
+# Docker logs
+*.log
