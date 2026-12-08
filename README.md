@@ -1,4 +1,3 @@
-
 # Analisis Pola Pembelian Konsumen Amazon Berdasarkan Karakteristik Demografis Menggunakan Hadoop dan Apache Spark
 
 Proyek Ujian Akhir Semester (UAS) Analisis Big Data  
