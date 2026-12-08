@@ -9,6 +9,7 @@
 # Python environment
 __pycache__/
 *.pyc
+*.pyo
 .venv/
 venv/
 
@@ -17,6 +18,16 @@ venv/
 
 # Environment variables
 .env
+.env.local
+
+# Backup files
+*.bak
+*.tmp
 
 # Docker logs
 *.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,46 @@
+
+services:
+  namenode:
+    image: apache/hadoop:3.4.2
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    ports:
+      - "9870:9870"
+    env_file:
+      - ./config
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
+    volumes:
+      - ./data:/data
+      - namenode_data:/tmp/hadoop-hadoop/dfs/name
+
+  datanode:
+    image: apache/hadoop:3.4.2
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    env_file:
+      - ./config
+    volumes:
+      - datanode_data:/tmp/hadoop-hadoop/dfs/data
+
+  resourcemanager:
+    image: apache/hadoop:3.4.2
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "8088:8088"
+    env_file:
+      - ./config
+    volumes:
+      - ./mapreduce:/mapreduce
+
+  nodemanager:
+    image: apache/hadoop:3.4.2
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    env_file:
+      - ./config
+
+volumes:
+  namenode_data:
+  datanode_data:
