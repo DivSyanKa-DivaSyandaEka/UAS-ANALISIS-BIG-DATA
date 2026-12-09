@@ -35,7 +35,8 @@ Dataset yang digunakan adalah **Open e-commerce 1.0: Five years of crowdsourced 
 - Sumber: [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/YGLYDY)
 - DOI: [10.7910/DVN/YGLYDY](https://doi.org/10.7910/DVN/YGLYDY)
 - Lisensi dataset: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
-- Periode data: 2018-2022
+- Periode tanggal pembelian pada CSV mentah (hasil EDA): 1 Januari 2018 – 15 Agustus 2024
+- Periode analisis bisnis: 1 Januari 2018 – 31 Desember 2022
 - Cakupan wilayah: Amerika Serikat
 - Format data: CSV
 - Total ukuran dataset: 314,42 MB
@@ -56,7 +57,7 @@ File utama yang digunakan:
 - `survey.csv` - Data survei dan karakteristik demografis konsumen.
 - `fields.csv` - Dokumentasi dan deskripsi atribut pada data survei.
 
-### Validasi Dataset
+### Validasi Dataset Mentah
 
 | Indikator | Hasil |
 |---|---:|
@@ -113,9 +114,11 @@ flowchart TD
 
     C --> E["Apache Spark"]
     E --> G["Exploratory Data Analysis"]
-    G --> H["Data Cleaning"]
-    H --> I["Data Integration"]
-    I --> J["HDFS - Clean Parquet"]
+    G --> H["Filtering 2018–2022 and Data Cleaning"]
+    H --> FE["Feature Engineering and Survey Selection"]
+    FE --> CP["HDFS - Purchases and Survey Parquet"]
+    CP --> I["Left Join + Broadcast and Validation"]
+    I --> J["HDFS - Integrated Parquet"]
     J --> K["Spark DataFrame API"]
     J --> L["Spark SQL"]
     K --> M["HDFS - Output Parquet"]
@@ -132,13 +135,13 @@ flowchart TD
     classDef output fill:#EEE5F5,stroke:#A994BA,color:#333
 
     class A,B source
-    class C,PV,F,J,M storage
+    class C,PV,F,CP,J,M storage
     class V,D processing
-    class E,G,H,I,K,L spark
+    class E,G,H,FE,I,K,L spark
     class T,N,O,R output
 ```
 
-Diagram arsitektur terperinci dapat dilihat pada [System Architecture](docs/system_architecture.md).
+Diagram infrastruktur awal dapat dilihat pada [System Architecture](docs/system_architecture.md). Konfigurasi Spark dan alur pengolahan lanjutan dijelaskan dalam [Spark Processing](docs/spark_processing.md). Tahap analisis bisnis dan output analitik pada diagram masih merupakan rencana pengerjaan anggota 3.
 
 ## Metode
 
@@ -148,7 +151,7 @@ Tahapan pengerjaan proyek meliputi:
    Identifikasi sumber data, validasi volume dataset, pemeriksaan struktur atribut, missing value, validasi join key, dan penyusunan kamus data.
 
 2. **Infrastructure Setup**  
-   Konfigurasi klaster Hadoop menggunakan Docker Compose, termasuk NameNode, DataNode, ResourceManager, NodeManager, dan persistent volume. Infrastruktur Apache Spark disiapkan pada tahap pengolahan lanjutan.
+   Konfigurasi klaster Hadoop menggunakan Docker Compose, termasuk NameNode, DataNode, ResourceManager, NodeManager, dan persistent volume. Apache Spark 3.5.9 dijalankan dalam mode standalone dengan satu Spark Master dan satu Spark Worker, terhubung ke HDFS.
 
 3. **Data Ingestion**  
    Memasukkan data pembelian dan data survei ke Hadoop Distributed File System (HDFS).
@@ -160,10 +163,10 @@ Tahapan pengerjaan proyek meliputi:
    Mengidentifikasi karakteristik data, distribusi atribut, missing value, dan kondisi awal dataset.
 
 6. **Data Preprocessing**  
-   Menangani nilai kosong, duplikasi, tipe data, dan nilai yang tidak wajar.
+   Membatasi periode 2018–2022, menangani nilai kosong sesuai fungsi atribut, mengonversi tipe data, memilih atribut survei, serta membuat fitur `year`, `month`, dan `purchase_value`. Baris identik dan nilai ekstrem dipertahankan karena belum terbukti sebagai kesalahan. Kedua dataset bersih disimpan sebagai Parquet.
 
 7. **Data Integration**  
-   Menggabungkan data pembelian dan data survei menggunakan atribut `Survey ResponseID` melalui Spark DataFrame.
+   Menggabungkan data pembelian dan data survei menggunakan `survey_response_id` melalui Left Join dengan strategi Broadcast Join, kemudian memvalidasi dan menyimpan dataset gabungan sebagai Parquet di HDFS.
 
 8. **Data Analysis**  
    Melakukan analisis pola pembelian konsumen menggunakan Spark DataFrame API dan Spark SQL.
@@ -180,8 +183,18 @@ Tahapan pengerjaan proyek meliputi:
 ├── docs/
 │   ├── screenshots/
 │   ├── dataset_documentation.md
-│   └── system_architecture.md
+│   ├── system_architecture.md
+│   ├── data_dictionary.md
+│   ├── data_quality_report.md
+│   ├── eda_visualization.html
+│   ├── panduan_anggota_3.md
+│   └── spark_processing.md
 ├── jobs/
+│   ├── 00_test_spark_hdfs.py
+│   ├── 01_exploration.py
+│   ├── 01b_eda_visualization.py
+│   ├── 02_preprocessing.py
+│   └── 03_join_data.py
 ├── mapreduce/
 │   ├── mapper.py
 │   ├── reducer.py
@@ -207,15 +220,15 @@ Tahapan pengerjaan proyek meliputi:
 
 | Folder | Keterangan |
 |---|---|
-| `data/` | Penyimpanan dataset mentah secara lokal. |
-| `docs/` | Dokumentasi dataset, arsitektur, dan screenshot implementasi. |
-| `jobs/` | Direktori untuk pengembangan job pemrosesan data. |
+| `data/` | Penyimpanan dataset mentah dan hasil ekspor lokal (tidak dilacak Git, kecuali `.gitkeep`). |
+| `docs/` | Dokumentasi dataset, arsitektur, pengolahan Spark, kualitas data, visualisasi EDA, panduan serah terima, dan screenshot implementasi. |
+| `jobs/` | Job PySpark untuk pengujian koneksi, EDA, preprocessing, dan integrasi data. |
 | `mapreduce/` | Program mapper, reducer, dan ringkasan hasil. |
 | `mapreduce/results/` | Hasil agregasi MapReduce. |
 | `notebooks/` | Direktori untuk eksplorasi, analisis, dan visualisasi data. |
 | `scripts/` | Script validasi dataset dan otomatisasi Hadoop. |
 
-Dataset mentah tidak disertakan dalam repository. Dataset dapat diperoleh dari sumber resmi Harvard Dataverse.
+Dataset mentah dan Parquet hasil integrasi tidak disertakan dalam repository. Dataset mentah dapat diperoleh dari sumber resmi Harvard Dataverse. Dataset gabungan dapat direproduksi melalui pipeline atau diterima melalui penyimpanan bersama kelompok dengan akses terbatas.
 
 ## Installation and Setup
 
@@ -352,7 +365,7 @@ Script juga melakukan validasi total record hasil agregasi terhadap jumlah recor
 
 ### 6. Stop and Restart Hadoop
 
-Untuk menghentikan layanan Hadoop:
+Untuk menghentikan seluruh layanan Compose (termasuk Spark jika berjalan):
 
 ```powershell
 docker compose stop
@@ -384,6 +397,93 @@ docker compose exec namenode hdfs dfsadmin -report
 docker compose exec namenode hdfs dfs -ls -h /user/hadoop/raw
 ```
 
+### 7. Apache Spark Setup
+
+Jalankan dari root repository yang memuat konfigurasi Spark terbaru. Pastikan HDFS telah diinisialisasi, DataNode aktif, dan data mentah sudah tersedia melalui tahap Data Ingestion.
+
+```powershell
+docker compose up -d namenode datanode spark-master spark-worker
+docker compose ps
+docker compose exec namenode hdfs dfsadmin -safemode get
+docker compose exec namenode hdfs dfs -ls -h /user/hadoop/raw
+```
+
+| Service | Image | Konfigurasi |
+|---|---|---|
+| `spark-master` | `spark:3.5.9-python3` | Standalone Master, port 7077 |
+| `spark-worker` | `spark:3.5.9-python3` | 2 core, 1 GiB memory |
+
+Web interface: [Spark Master](http://localhost:8080) dan [Spark Worker](http://localhost:8081). Direktori `jobs/` dipasang pada `/opt/jobs` di kedua container Spark.
+
+Jika hanya menjalankan Spark standalone dan tidak ada job MapReduce aktif, ResourceManager dan NodeManager dapat dihentikan sementara untuk menghemat RAM:
+
+```powershell
+docker compose stop resourcemanager nodemanager
+```
+
+Jalankan kembali kedua layanan dengan `docker compose start resourcemanager nodemanager` sebelum menjalankan MapReduce. Spark menggunakan HDFS untuk penyimpanan, tetapi tidak menggunakan YARN sebagai pengelola eksekusi pada konfigurasi ini.
+
+### 8. Run Spark Processing
+
+Jalankan job berikut secara berurutan. Fungsi PowerShell ini menggunakan konfigurasi yang berhasil diuji pada laptop anggota 2 (driver 512 MiB, executor 768 MiB, 2 core, 8 shuffle partitions).
+
+```powershell
+function Invoke-SparkJob {
+    param([string]$Job)
+    docker compose exec spark-master /opt/spark/bin/spark-submit `
+      --master spark://spark-master:7077 `
+      --deploy-mode client `
+      --driver-memory 512m `
+      --executor-memory 768m `
+      --executor-cores 2 `
+      --total-executor-cores 2 `
+      --conf spark.driver.host=spark-master `
+      --conf spark.driver.bindAddress=0.0.0.0 `
+      --conf spark.hadoop.dfs.replication=1 `
+      --conf spark.sql.shuffle.partitions=8 `
+      "/opt/jobs/$Job"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Spark job gagal: $Job"
+    }
+}
+```
+
+```powershell
+Invoke-SparkJob "00_test_spark_hdfs.py"
+Invoke-SparkJob "01_exploration.py"
+Invoke-SparkJob "01b_eda_visualization.py"
+docker compose cp spark-master:/tmp/eda_visualization.html ".\docs\eda_visualization.html"
+Invoke-SparkJob "02_preprocessing.py"
+Invoke-SparkJob "03_join_data.py"
+```
+
+Pastikan setiap job dan validasinya berhasil sebelum melanjutkan. Job preprocessing dan integrasi menggunakan mode `overwrite` untuk direktori hasil masing-masing; jangan menjalankan ulang apabila hasil tersebut sedang digunakan anggota lain tanpa koordinasi. File mentah dan output MapReduce tidak ditimpa.
+
+### 9. Validate Final Dataset
+
+```powershell
+docker compose exec namenode hdfs dfs -ls -h /user/hadoop/clean
+docker compose exec namenode hdfs dfs -ls -h /user/hadoop/clean/data_gabungan
+docker compose exec namenode hdfs dfs -du -s -h /user/hadoop/clean/data_gabungan
+docker compose exec namenode hdfs fsck /user/hadoop/clean/data_gabungan -files -blocks
+```
+
+Target: tiga file Parquet, `_SUCCESS`, 136,7 MiB, status `HEALTHY`, missing blocks = 0, corrupt blocks = 0. Rincian hasil dan bukti tersedia di [Spark Processing](docs/spark_processing.md).
+
+### 10. Prepare Business Analytics
+
+Dataset akhir dibaca sebagai satu DataFrame dari direktori HDFS, bukan dari satu file part:
+
+```python
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName("Amazon Business Analytics").getOrCreate()
+df = spark.read.parquet("hdfs://namenode:8020/user/hadoop/clean/data_gabungan")
+df.createOrReplaceTempView("amazon_purchases")
+```
+
+Anggota 3 dapat mereproduksi pipeline atau menggunakan paket `data_gabungan.zip` yang disediakan secara terpisah. Panduan ekstraksi, ingest HDFS, verifikasi, dan definisi metrik terdapat pada [Panduan Anggota 3](docs/panduan_anggota_3.md). Analisis bisnis dan output analitik belum dilaporkan sebagai selesai.
+
 ### Important Notes
 
 - Hadoop menggunakan Docker persistent volumes untuk penyimpanan metadata NameNode dan blok data DataNode.
@@ -395,6 +495,8 @@ docker compose exec namenode hdfs dfs -ls -h /user/hadoop/raw
 - Pengujian instalasi dari volume kosong pada environment baru masih diperlukan.
 
 ## MapReduce Results
+
+Hasil berikut menggunakan seluruh dataset pembelian mentah, sebelum pembatasan periode 2018–2022 pada tahap Spark.
 
 Implementasi Hadoop MapReduce dilakukan melalui Hadoop Streaming dengan job bernama `Amazon_Category_Count`.
 
@@ -446,23 +548,107 @@ Hasil MapReduce memberikan gambaran awal mengenai distribusi pembelian berdasark
 
 ## Apache Spark Processing
 
-Tahap pengolahan menggunakan Apache Spark mencakup:
+Tahap pengolahan menggunakan Apache Spark 3.5.9 telah berhasil dijalankan dalam mode standalone. Proses mencakup pengujian koneksi HDFS, EDA, preprocessing, feature engineering, penyimpanan Parquet, integrasi, dan validasi akhir.
 
-- Exploratory Data Analysis.
-- Data cleaning.
-- Data type transformation.
-- Data integration menggunakan Survey ResponseID.
-- Feature engineering.
-- Penyimpanan data dalam format Parquet.
-- Analisis menggunakan Spark DataFrame API dan Spark SQL.
+### 1. Exploratory Data Analysis
 
-Bagian ini akan dilengkapi berdasarkan implementasi dan hasil pengolahan Apache Spark.
+Data CSV dibaca sebagai string dengan konfigurasi `header=True`, `inferSchema=False`, `quote='"'`, dan `escape='"'` untuk menjaga ketepatan pembacaan judul produk yang mengandung tanda kutip. Hasil EDA awal menggunakan seluruh dataset mentah.
+
+| Indikator | Hasil |
+|---|---:|
+| Data pembelian | 1.850.717 × 8 |
+| Data survei | 5.027 × 23 |
+| Kelebihan baris identik pembelian | 11.624 (0,63%) |
+| ID pembelian tanpa pasangan survei | 0 |
+| Tanggal minimum | 2018-01-01 |
+| Tanggal maksimum | 2024-08-15 |
+| Tanggal, harga, dan quantity tidak valid | 0 |
+
+| Tahun | Catatan pembelian | Ruang lingkup analisis |
+|---|---:|---|
+| 2018 | 225.465 | Dipertahankan |
+| 2019 | 266.016 | Dipertahankan |
+| 2020 | 409.212 | Dipertahankan |
+| 2021 | 467.870 | Dipertahankan |
+| 2022 | 442.230 | Dipertahankan |
+| 2023 | 39.923 | Dikecualikan |
+| 2024 | 1 | Dikecualikan |
+
+Sebanyak 39.924 catatan dikeluarkan dari dataset analisis karena pembatasan periode dan keterbatasan kesetaraan cakupan tahun 2023–2024, bukan karena tanggalnya salah. Sebanyak 97,84% catatan dipertahankan. Lima grafik EDA mencakup distribusi tahun, kategori produk, usia, pendapatan, dan pendidikan. Hasil grafik tersedia dalam [EDA Visualization](docs/eda_visualization.html) (unduh dan buka di browser) serta screenshot [30f](docs/screenshots/30f_year_visualization.png) hingga [30j](docs/screenshots/30j_education_visualization.png).
+
+### 2. Data Cleaning and Preprocessing
+
+| Atribut | Missing mentah | Missing setelah filtering | Penanganan |
+|---|---:|---:|---|
+| Category | 89.458 | 89.235 | `Unknown` |
+| Shipping Address State | 87.812 | 85.834 | `Unknown` |
+| Title | 89.740 | 89.506 | Null dipertahankan |
+| Product Code | 973 | 963 | Null dipertahankan |
+| Order Date, Unit Price, Quantity, Survey ResponseID | 0 | 0 | Konversi tipe atau pertahankan ID |
+
+Missing value dinormalisasi dari null, teks kosong/whitespace, atau literal NULL. Kategori dan wilayah pengiriman yang tidak diketahui ditandai secara eksplisit agar catatan pembelian yang masih valid tidak hilang. Judul dan kode produk tidak diimputasi karena identitasnya tidak diketahui. Sebanyak 11.361 kelebihan baris identik setelah filtering dipertahankan karena tidak ada Order ID; nilai ekstrem juga dipertahankan karena belum terbukti sebagai kesalahan. Tidak ada penghapusan baris tambahan pada tahap cleaning.
+
+Tanggal diubah menjadi Date, harga menjadi Decimal(12,2), quantity menjadi Integer, dan nama atribut distandarisasi dengan `snake_case`. Data survei diseleksi dari 23 menjadi 9 atribut (ID dan 8 atribut tambahan), tanpa menghapus responden. Jawaban `Prefer not to say` dipertahankan sebagai kategori non-pengungkapan informasi.
+
+### 3. Feature Engineering
+
+| Atribut | Tipe | Definisi |
+|---|---|---|
+| `year` | Integer | Tahun dari `order_date` |
+| `month` | Integer | Bulan dari `order_date` |
+| `purchase_value` | Decimal(23,2) | `unit_price × quantity` |
+
+Seluruh atribut baru lolos validasi. Hasil preprocessing disimpan sebagai Parquet dengan kompresi Snappy.
+
+| Dataset bersih | Dimensi | HDFS | Ukuran |
+|---|---|---|---:|
+| Purchases | 1.810.793 × 11 | `/user/hadoop/clean/purchases` | 136,5 MiB |
+| Survey | 5.027 × 9 | `/user/hadoop/clean/survey` | 102 KiB |
+
+### 4. Data Integration
+
+Data pembelian menjadi tabel utama pada Left Join dengan `survey_response_id` sebagai kunci relasi many-to-one. Tabel survei yang lebih kecil dikirim melalui Broadcast Join untuk mengurangi shuffle pada join. Satu responden tidak memiliki catatan pembelian pada periode 2018–2022 dan tetap disimpan dalam tabel survei bersih.
+
+| Indikator | Sebelum join | Sesudah join |
+|---|---:|---:|
+| Catatan pembelian | 1.810.793 | 1.810.793 |
+| Jumlah atribut | 11 | 19 |
+| Responden unik | 5.026 | 5.026 |
+| Total quantity | 1.971.309 | 1.971.309 |
+| Total nilai pembelian (USD) | 43.125.629,76 | 43.125.629,76 |
+| Catatan tanpa pasangan survei (pemeriksaan kecocokan) | 0 | 0 |
+
+Seluruh catatan pembelian memiliki pasangan survei (100%). Tidak ditemukan missing value pada delapan atribut tambahan. Jumlah baris, total nilai, quantity, dan jumlah responden tetap konsisten.
+
+### 5. Final Integrated Dataset
+
+| Indikator | Hasil tervalidasi |
+|---|---|
+| Dimensi | **1.810.793 baris × 19 atribut** |
+| Responden unik | 5.026 |
+| Periode | 2018-01-01 – 2022-12-31 |
+| Total unit | 1.971.309 |
+| Total nilai pembelian tercatat | USD 43.125.629,76 |
+| Rata-rata nilai per catatan | USD 23,815881 |
+| Format | Parquet + Snappy |
+| HDFS path | `/user/hadoop/clean/data_gabungan` |
+| Ukuran | 143.289.561 byte (136,7 MiB) |
+| File | 3 file Parquet dan `_SUCCESS` |
+| HDFS fsck | HEALTHY; 3 blok, missing/corrupt blocks = 0 |
+
+Pembacaan kembali Parquet mengonfirmasi jumlah baris, atribut, tipe data, jumlah responden, total nilai pembelian, quantity, periode, dan kelengkapan atribut demografi. HDFS menggunakan replication factor 1 pada satu DataNode; tidak menyediakan redundansi antarnode.
+
+Dataset telah diekspor ke folder lokal `data/processed/data_gabungan` dengan jumlah dan ukuran file yang sama dengan HDFS. Paket `data_gabungan.zip` berhasil dibuat (122.726.628 byte); paket disediakan melalui penyimpanan bersama kelompok, tidak diunggah ke GitHub. Penerimaan dan verifikasi pada laptop anggota 3 masih perlu dilakukan.
+
+Dokumentasi lebih lengkap: [Spark Processing](docs/spark_processing.md), [Data Quality Report](docs/data_quality_report.md), [Data Dictionary](docs/data_dictionary.md), dan [Panduan Anggota 3](docs/panduan_anggota_3.md).
 
 ## Business Insights
 
 Analisis bisnis berfokus pada enam pertanyaan bisnis yang telah dirumuskan berdasarkan karakteristik demografis konsumen Amazon.
 
-Hasil visualisasi, interpretasi, dan rekomendasi bisnis akan dilengkapi setelah tahap pengolahan dan analisis Apache Spark selesai.
+Dataset input sudah tervalidasi. Analisis enam pertanyaan bisnis menggunakan Spark DataFrame API dan minimal satu analisis Spark SQL, penyimpanan hasil analitik di HDFS, visualisasi, interpretasi, dan rekomendasi merupakan pekerjaan lanjutan anggota 3. Belum ada klaim hasil analisis bisnis final pada tahap ini.
+
+Perbandingan preferensi kategori menggunakan proporsi kategori yang diketahui dalam kelompok demografi (laporkan cakupan `Unknown` secara terpisah). Pengeluaran dan frekuensi dibandingkan per responden; frekuensi aktual didefinisikan sebagai jumlah catatan pembelian, bukan pesanan unik. Gunakan `residence_state` untuk analisis wilayah tempat tinggal, bukan `shipping_state`.
 
 ## Project Progress
 
@@ -476,11 +662,15 @@ Hasil visualisasi, interpretasi, dan rekomendasi bisnis akan dilengkapi setelah 
 | MapReduce Result Validation | Completed |
 | Hadoop Automation Scripts | Execution Tested |
 | HDFS Persistence Testing | Completed |
-| Apache Spark Setup | Pending Update |
-| Exploratory Data Analysis | Pending Update |
-| Data Cleaning and Integration | Pending Update |
-| Spark SQL and Business Analytics | Pending Update |
-| Data Visualization | Pending Update |
+| Apache Spark Setup and HDFS Connection | Completed |
+| Exploratory Data Analysis | Completed |
+| EDA Visualization | Completed |
+| Data Cleaning and Feature Engineering | Completed |
+| Data Integration and Parquet Validation | Completed |
+| Dataset Export and ZIP Packaging | Completed |
+| Dataset Handover and Recipient Verification | Pending Verification |
+| Spark SQL and Business Analytics | Pending |
+| Business Visualization and Recommendations | Pending |
 | Final Report and Presentation | In Progress |
 
 ## Documentation
@@ -489,12 +679,18 @@ Dokumentasi pendukung proyek tersedia pada:
 
 - [Dataset Documentation](docs/dataset_documentation.md)
 - [System Architecture](docs/system_architecture.md)
+- [Spark Processing](docs/spark_processing.md)
+- [Data Quality Report](docs/data_quality_report.md)
+- [Data Dictionary](docs/data_dictionary.md)
+- [EDA Visualization](docs/eda_visualization.html)
+- [Panduan Anggota 3](docs/panduan_anggota_3.md)
+- [PySpark Jobs](jobs/)
 - [Implementation Screenshots](docs/screenshots/)
 - [MapReduce Scripts](mapreduce/)
 - [Automation and Validation Scripts](scripts/)
 - [MapReduce Results](mapreduce/results/)
 
-Dokumentasi screenshot mencakup konfigurasi Docker, pengujian HDFS dan YARN, MapReduce Pi, Data Ingestion, pengujian mapper dan reducer, implementasi MapReduce, serta validasi hasil pengolahan.
+Dokumentasi screenshot nomor 01–17 mencakup konfigurasi Docker, pengujian HDFS dan YARN, MapReduce Pi, Data Ingestion, pengujian mapper dan reducer, implementasi MapReduce, serta validasi hasil pengolahan. Nomor 18–44 mencakup setup Spark, EDA, preprocessing, feature engineering, integrasi, validasi HDFS, dan ekspor dataset. Bukti utama: [Spark Master](docs/screenshots/21_spark_master_overview.png), [validasi cleaning](docs/screenshots/34b_cleaning_validation.png), [validasi fitur](docs/screenshots/35c_feature_engineering_validation.png), [validasi join](docs/screenshots/38a_join_validation.png), [validasi akhir](docs/screenshots/43a_final_data_validation.png), [HDFS health](docs/screenshots/43b_final_hdfs_health.png), dan [ekspor](docs/screenshots/44b_export_validation.png).
 
 ## Data Limitations
 
@@ -502,8 +698,12 @@ Dokumentasi screenshot mencakup konfigurasi Docker, pengujian HDFS dan YARN, Map
 - Karakteristik demografis berasal dari responden survei dan tidak selalu mencerminkan individu yang melakukan setiap pembelian.
 - Karakteristik demografis tidak selalu merepresentasikan kondisi responden pada setiap tahun pembelian.
 - Jumlah catatan pembelian tidak dapat diinterpretasikan sebagai jumlah pesanan unik karena dataset tidak memiliki atribut Order ID.
-- Data kategori produk memiliki missing value sebesar 4,83%.
-- Perbandingan antarkelompok demografis perlu mempertimbangkan perbedaan jumlah responden.
+- Data kategori produk memiliki missing value sebesar 4,83% pada dataset mentah; setelah filtering 2018–2022 terdapat 89.235 catatan (4,93%) yang ditandai `Unknown`.
+- Baris identik (11.361 kelebihan baris setelah filtering) dan nilai ekstrem dipertahankan karena belum dapat dipastikan sebagai kesalahan pencatatan.
+- Durasi riwayat pembelian antarresponden dapat berbeda. Jumlah catatan pembelian tidak sama dengan frekuensi pesanan unik atau frekuensi pemesanan yang dilaporkan dalam survei.
+- Nilai pembelian dihitung dari harga per unit × quantity, bukan pendapatan resmi perusahaan Amazon.
+- Cakupan data tahun 2023–2024 tidak diasumsikan setara dengan tahun sebelumnya; periode analisis dibatasi pada 2018–2022.
+- Perbandingan antarkelompok demografis perlu mempertimbangkan perbedaan jumlah responden, khususnya kombinasi wilayah dan pendapatan dengan kelompok kecil. Jawaban `Prefer not to say` tidak boleh dianggap sebagai tingkat pendapatan tertentu.
 
 ## Referensi
 
