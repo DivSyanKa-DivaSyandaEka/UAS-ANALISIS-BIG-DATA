@@ -77,11 +77,11 @@ Informasi lebih lengkap mengenai atribut, missing value, validasi dataset, dan k
 ## Pertanyaan Bisnis
 
 1. Bagaimana perbedaan preferensi kategori produk berdasarkan kelompok usia konsumen Amazon?
-2. Bagaimana perbedaan tingkat pendapatan rumah tangga berkaitan dengan pengeluaran dan frekuensi pembelian konsumen Amazon?
-3. Bagaimana perbedaan pola pembelian dan preferensi kategori produk berdasarkan jenis kelamin konsumen Amazon?
-4. Bagaimana perubahan tren pembelian konsumen Amazon selama periode 2018-2022 berdasarkan kelompok usia dan tingkat pendapatan?
-5. Segmen konsumen berdasarkan usia dan tingkat pendapatan manakah yang memiliki nilai pembelian dan frekuensi pembelian tertinggi?
-6. Bagaimana perbedaan preferensi kategori produk dan rata-rata pengeluaran konsumen berdasarkan wilayah tempat tinggal dan tingkat pendapatan?
+2. Bagaimana perbedaan rata-rata pengeluaran dan frekuensi pembelian konsumen Amazon berdasarkan tingkat pendapatan rumah tangga?
+3. Bagaimana perbedaan pola pembelian dan preferensi kategori produk konsumen Amazon berdasarkan gender?
+4. Bagaimana perubahan tren jumlah dan nilai pembelian konsumen Amazon selama periode 2018–2022 berdasarkan kelompok usia dan tingkat pendapatan rumah tangga?
+5. Segmen konsumen berdasarkan kombinasi kelompok usia dan tingkat pendapatan rumah tangga manakah yang memiliki rata-rata nilai pembelian dan frekuensi pembelian tertinggi per responden?
+6. Bagaimana perbedaan preferensi kategori produk dan rata-rata pengeluaran per responden berdasarkan wilayah tempat tinggal dan tingkat pendapatan rumah tangga?
 
 ## Arsitektur Sistem
 
