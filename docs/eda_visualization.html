@@ -1,0 +1,514 @@
+
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <title>Amazon E-Commerce - EDA</title>
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: #f1f5f9;
+                color: #1e293b;
+                max-width: 1000px;
+                margin: 30px auto;
+                padding: 20px;
+            }
+
+            h1 {
+                color: #17365d;
+            }
+
+            h2 {
+                font-size: 21px;
+                color: #17365d;
+                margin-top: 0;
+            }
+
+            .chart {
+                background: white;
+                border: 1px solid #dce3eb;
+                border-radius: 10px;
+                padding: 25px;
+                margin-bottom: 25px;
+            }
+
+            .label {
+                display: flex;
+                justify-content: space-between;
+                gap: 20px;
+                margin-top: 14px;
+                margin-bottom: 6px;
+                font-size: 14px;
+            }
+
+            .track {
+                background: #e2e8f0;
+                border-radius: 4px;
+                overflow: hidden;
+            }
+
+            .bar {
+                height: 22px;
+                border-radius: 4px;
+            }
+
+            p {
+                color: #64748b;
+            }
+        </style>
+    </head>
+
+    <body>
+        <h1>Exploratory Data Analysis</h1>
+        <h3>Amazon E-Commerce dan Data Demografi</h3>
+        <p>Hadoop HDFS dan Apache Spark 3.5.9</p>
+    
+        <section class="chart">
+            <h2>1. Distribusi Tahun Pembelian</h2>
+            <p>Satuan: Catatan pembelian</p>
+        
+            <div class="label">
+                <span>2018</span>
+                <strong>225.465</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:48.189668070190436%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2019</span>
+                <strong>266.016</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:56.856819201915066%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2020</span>
+                <strong>409.212</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:87.4627567486695%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2021</span>
+                <strong>467.870</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:100.0%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2022</span>
+                <strong>442.230</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:94.51984525616089%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2023</span>
+                <strong>39.923</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:8.532925812725757%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>2024</span>
+                <strong>1</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:0.00021373458439310063%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            </section>
+        <p>Catatan: cakupan data tahun 2023 dan 2024
+        perlu diperhatikan dalam perbandingan tren tahunan.</p>
+    
+        <section class="chart">
+            <h2>2. Top 10 Kategori Produk</h2>
+            <p>Satuan: Catatan pembelian</p>
+        
+            <div class="label">
+                <span>ABIS_BOOK</span>
+                <strong>87.619</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:100.0%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>PET_FOOD</span>
+                <strong>38.256</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:43.66176285965373%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>GIFT_CARD</span>
+                <strong>27.734</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:31.652951985299993%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>SHIRT</span>
+                <strong>27.267</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:31.119962565197046%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>NUTRITIONAL_SUPPLEMENT</span>
+                <strong>26.913</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:30.71594060648946%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>ELECTRONIC_CABLE</span>
+                <strong>18.268</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:20.849359157260412%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>HEALTH_PERSONAL_CARE</span>
+                <strong>16.625</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:18.97419509467125%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>MEDICATION</span>
+                <strong>16.185</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:18.472020908707016%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>PANTS</span>
+                <strong>15.944</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:18.19696641139479%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>CELLULAR_PHONE_CASE</span>
+                <strong>15.370</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:17.541857359705087%;
+                    background:#397BC0;
+                "></div>
+            </div>
+            </section>
+        <section class="chart">
+            <h2>3. Distribusi Kelompok Usia</h2>
+            <p>Satuan: Responden</p>
+        
+            <div class="label">
+                <span>18 - 24 years</span>
+                <strong>768</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:42.36072807501379%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>25 - 34 years</span>
+                <strong>1.813</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:100.0%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>35 - 44 years</span>
+                <strong>1.240</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:68.39492553778268%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>45 - 54 years</span>
+                <strong>677</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:37.34142305570877%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>55 - 64 years</span>
+                <strong>374</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:20.628792057363484%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>65 and older</span>
+                <strong>155</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:8.549365692222835%;
+                    background:#269A82;
+                "></div>
+            </div>
+            </section>
+        <section class="chart">
+            <h2>4. Distribusi Pendapatan</h2>
+            <p>Satuan: Responden</p>
+        
+            <div class="label">
+                <span>$25,000 - $49,999</span>
+                <strong>1.189</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:100.0%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>$50,000 - $74,999</span>
+                <strong>1.063</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:89.40285954583683%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>$100,000 - $149,999</span>
+                <strong>790</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:66.44238856181666%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>$75,000 - $99,999</span>
+                <strong>761</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:64.00336417157276%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>Less than $25,000</span>
+                <strong>685</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:57.61143818334735%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>$150,000 or more</span>
+                <strong>463</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:38.94028595458368%;
+                    background:#269A82;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>Prefer not to say</span>
+                <strong>76</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:6.3919259882254%;
+                    background:#269A82;
+                "></div>
+            </div>
+            </section>
+        <section class="chart">
+            <h2>5. Distribusi Tingkat Pendidikan</h2>
+            <p>Satuan: Responden</p>
+        
+            <div class="label">
+                <span>Bachelor&#x27;s degree</span>
+                <strong>2.219</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:100.0%;
+                    background:#8270BB;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>High school diploma or GED</span>
+                <strong>1.860</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:83.82154123479044%;
+                    background:#8270BB;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>Graduate or professional degree (MA, MS, MBA, PhD, JD, MD, DDS, etc)</span>
+                <strong>870</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:39.20684993240198%;
+                    background:#8270BB;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>Some high school or less</span>
+                <strong>46</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:2.0730058584948177%;
+                    background:#8270BB;
+                "></div>
+            </div>
+            
+            <div class="label">
+                <span>Prefer not to say</span>
+                <strong>32</strong>
+            </div>
+
+            <div class="track">
+                <div class="bar" style="
+                    width:1.4420910319963949%;
+                    background:#8270BB;
+                "></div>
+            </div>
+            </section>
+        <p>Sumber: hasil agregasi PySpark dari dataset
+        Amazon Purchases dan Survey pada HDFS.</p>
+    </body>
+    </html>
+    
