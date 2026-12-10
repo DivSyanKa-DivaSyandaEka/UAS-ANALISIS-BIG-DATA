@@ -188,13 +188,22 @@ Tahapan pengerjaan proyek meliputi:
 │   ├── data_quality_report.md
 │   ├── eda_visualization.html
 │   ├── panduan_anggota_3.md
-│   └── spark_processing.md
+│   ├── spark_processing.md
+│   └── streaming_and_cassandra.md
 ├── jobs/
 │   ├── 00_test_spark_hdfs.py
 │   ├── 01_exploration.py
 │   ├── 01b_eda_visualization.py
 │   ├── 02_preprocessing.py
-│   └── 03_join_data.py
+│   ├── 03_join_data.py
+│   ├── 04_prepare_streaming_events.py
+│   ├── 04b_create_event_manifest.py
+│   ├── 05_kafka_producer.py
+│   ├── 06_validate_kafka_events.py
+│   ├── 07_structured_streaming.py
+│   ├── 08_create_cassandra_schema.cql
+│   ├── 09_save_to_cassandra.py
+│   └── 10_validate_cassandra.cql
 ├── mapreduce/
 │   ├── mapper.py
 │   ├── reducer.py
@@ -220,9 +229,9 @@ Tahapan pengerjaan proyek meliputi:
 
 | Folder | Keterangan |
 |---|---|
-| `data/` | Penyimpanan dataset mentah dan hasil ekspor lokal (tidak dilacak Git, kecuali `.gitkeep`). |
-| `docs/` | Dokumentasi dataset, arsitektur, pengolahan Spark, kualitas data, visualisasi EDA, panduan serah terima, dan screenshot implementasi. |
-| `jobs/` | Job PySpark untuk pengujian koneksi, EDA, preprocessing, dan integrasi data. |
+| `data/` | Penyimpanan dataset mentah, hasil pengolahan, event streaming, manifest, checkpoint, dan cache konektor secara lokal (tidak dilacak Git, kecuali `.gitkeep`). |
+| `docs/` | Dokumentasi dataset, arsitektur, Spark, kualitas data, visualisasi EDA, Kafka, Cassandra, panduan serah terima, dan screenshot implementasi. |
+| `jobs/` | Program pengujian koneksi, EDA, preprocessing, integrasi data, Kafka Producer, Structured Streaming, dan pengolahan Cassandra. |
 | `mapreduce/` | Program mapper, reducer, dan ringkasan hasil. |
 | `mapreduce/results/` | Hasil agregasi MapReduce. |
 | `notebooks/` | Direktori untuk eksplorasi, analisis, dan visualisasi data. |
@@ -642,6 +651,168 @@ Dataset telah diekspor ke folder lokal `data/processed/data_gabungan` dengan jum
 
 Dokumentasi lebih lengkap: [Spark Processing](docs/spark_processing.md), [Data Quality Report](docs/data_quality_report.md), [Data Dictionary](docs/data_dictionary.md), dan [Panduan Anggota 3](docs/panduan_anggota_3.md).
 
+## Apache Kafka and Spark Structured Streaming
+
+Sebagai pengembangan tambahan dari batch processing, proyek ini mengimplementasikan Apache Kafka dan Spark Structured Streaming untuk melakukan simulasi pemrosesan data pembelian secara streaming.
+
+### 1. Technology Stack
+
+| Teknologi | Versi | Fungsi |
+|---|---|---|
+| Apache Kafka | 3.9.1 | Message broker |
+| Apache Spark | 3.5.9 | Structured Streaming |
+| Spark Kafka Connector | 3.5.9 | Integrasi Kafka dan Spark |
+| Apache Cassandra | 5.0.9 | NoSQL database |
+| Spark Cassandra Connector | 3.5.1 | Integrasi Spark dan Cassandra |
+
+### 2. Streaming Data Preparation
+
+Sebanyak 100.000 catatan pembelian diambil dari dataset gabungan tanpa melakukan replikasi record untuk memenuhi jumlah event.
+
+Data disimpan dalam format JSON Lines dengan enam atribut pada saat pengiriman ke Kafka:
+
+- `event_id`
+- `order_date`
+- `category`
+- `quantity`
+- `purchase_value`
+- `event_timestamp`
+
+Atribut `event_timestamp` menunjukkan waktu simulasi pengiriman event, sedangkan `order_date` tetap menyimpan tanggal pembelian asli.
+
+### 3. Apache Kafka Implementation
+
+| Parameter | Hasil |
+|---|---:|
+| Topic | `amazon-purchases` |
+| Jumlah partition | 3 |
+| Replication factor | 1 |
+| Target event | 100.000 |
+| Event berhasil dikirim | 100.000 |
+| Partition 0 | 33.799 |
+| Partition 1 | 33.416 |
+| Partition 2 | 32.785 |
+| Durasi pengiriman | 100,05 detik |
+| Selisih jumlah event | 0 |
+
+Seluruh event berhasil dikirim ke Kafka dan dibaca kembali oleh Apache Spark.
+
+### 4. Spark Structured Streaming
+
+Spark Structured Streaming membaca data dari Kafka menggunakan micro-batch processing dan melakukan agregasi berdasarkan kategori produk dalam window berdurasi satu menit.
+
+Konfigurasi yang digunakan:
+
+| Parameter | Konfigurasi |
+|---|---|
+| Execution mode | Local [2] |
+| Trigger | Available Now |
+| Output mode | Complete |
+| Maximum offsets per trigger | 20.000 |
+| Window duration | 1 menit |
+| Time zone | UTC |
+| Checkpoint | Local persistent storage |
+| Output format | Parquet |
+
+Hasil pemrosesan:
+
+| Indikator | Hasil |
+|---|---:|
+| Total event | 100.000 |
+| Jumlah micro-batch | 6 |
+| Jumlah window | 2 |
+| Jumlah kategori, termasuk Unknown | 1.603 |
+| Jumlah baris agregasi | 3.032 |
+| Total quantity | 108.151 |
+| Total purchase value | USD 2.372.748,39 |
+
+### 5. Window Aggregation Results
+
+| Window (UTC) | Event | Quantity | Purchase Value (USD) |
+|---|---:|---:|---:|
+| 08:51–08:52 | 50.000 | 53.855 | 1.166.517,48 |
+| 08:52–08:53 | 50.000 | 54.296 | 1.206.230,91 |
+| **Total** | **100.000** | **108.151** | **2.372.748,39** |
+
+Hasil agregasi disimpan dalam format Parquet pada direktori `data/streaming/window_results`.
+
+Waktu pada window merupakan waktu simulasi pengiriman tanggal 10 Desember 2026, bukan waktu pembelian asli di Amazon.
+
+## Apache Cassandra Implementation
+
+Apache Cassandra digunakan sebagai penyimpanan NoSQL untuk hasil agregasi Spark Structured Streaming.
+
+### 1. Database Design
+
+| Komponen | Konfigurasi |
+|---|---|
+| Cluster | `uas-cluster` |
+| Data center | `datacenter1` |
+| Keyspace | `uas` |
+| Table | `ringkasan_per_menit` |
+| Partition key | `category` |
+| Clustering key | `window_start` |
+| Replication factor | 1 |
+
+### 2. Data Storage and Validation
+
+Seluruh hasil agregasi Parquet dimasukkan ke Cassandra menggunakan Spark Cassandra Connector. Data kemudian dibaca kembali dan dibandingkan dengan data sumber.
+
+| Indikator | Parquet | Cassandra |
+|---|---:|---:|
+| Total rows | 3.032 | 3.032 |
+| Unique primary key | 3.032 | 3.032 |
+| Total event | 100.000 | 100.000 |
+| Total quantity | 108.151 | 108.151 |
+| Total purchase value (USD) | 2.372.748,39 | 2.372.748,39 |
+| Invalid rows | 0 | 0 |
+
+Hasil pemeriksaan menunjukkan tidak terdapat baris yang hilang maupun berbeda setelah penyeragaman tipe data.
+
+### 3. CQL Query Results
+
+Pengujian Cassandra dilakukan menggunakan Cassandra Query Language (CQL), mencakup penghitungan jumlah baris, agregasi nilai pembelian, pencarian berdasarkan kategori, serta pencarian berdasarkan rentang waktu.
+
+Contoh hasil query kategori ABIS_BOOK:
+
+| Window (UTC) | Event | Quantity | Purchase Value (USD) |
+|---|---:|---:|---:|
+| 08:51–08:52 | 2.210 | 2.294 | 33.621,97 |
+| 08:52–08:53 | 2.449 | 2.505 | 36.729,78 |
+| **Total** | **4.659** | **4.799** | **70.351,75** |
+
+### 4. Implementation Notes
+
+Implementasi streaming dilakukan menggunakan replay data historis, bukan akses terhadap transaksi Amazon secara langsung.
+
+Untuk menyesuaikan keterbatasan sumber daya komputer, Kafka, Spark, dan Cassandra dijalankan secara bertahap. Hasil Structured Streaming disimpan terlebih dahulu dalam format Parquet sebelum dimasukkan ke Cassandra.
+
+Konfigurasi single-node dan replication factor 1 digunakan untuk kebutuhan demonstrasi akademik, bukan untuk sistem produksi.
+
+### 5. Additional Programs
+
+| File | Fungsi |
+|---|---|
+| `04_prepare_streaming_events.py` | Persiapan event |
+| `04b_create_event_manifest.py` | Pembuatan manifest validasi |
+| `05_kafka_producer.py` | Pengiriman event ke Kafka |
+| `06_validate_kafka_events.py` | Validasi koneksi dan event Kafka |
+| `07_structured_streaming.py` | Window aggregation |
+| `08_create_cassandra_schema.cql` | Pembuatan keyspace dan tabel |
+| `09_save_to_cassandra.py` | Penyimpanan dan validasi Cassandra |
+| `10_validate_cassandra.cql` | Pengujian query CQL |
+
+### 6. Documentation and Execution Guide
+
+Panduan lengkap konfigurasi, tahapan eksekusi, hasil pengujian, dokumentasi screenshot, dan batasan implementasi tersedia pada:
+
+- [Streaming and Cassandra Documentation](docs/streaming_and_cassandra.md)
+- [System Architecture](docs/system_architecture.md)
+
+Implementasi awal telah berhasil diuji. Penyesuaian kode menggunakan event manifest dilakukan setelah pengujian tersebut dan telah lolos pemeriksaan syntax Python, tetapi belum diuji ulang secara end-to-end.
+
+---
+
 ## Business Insights
 
 Analisis bisnis berfokus pada enam pertanyaan bisnis yang telah dirumuskan berdasarkan karakteristik demografis konsumen Amazon.
@@ -668,6 +839,20 @@ Perbandingan preferensi kategori menggunakan proporsi kategori yang diketahui da
 | Data Cleaning and Feature Engineering | Completed |
 | Data Integration and Parquet Validation | Completed |
 | Dataset Export and ZIP Packaging | Completed |
+| Apache Kafka Setup | Completed |
+| Streaming Event Preparation | Completed |
+| Kafka Producer and Consumer Testing | Completed |
+| Kafka Event Production (100,000 Events) | Completed |
+| Spark Kafka Connector and Data Validation | Completed |
+| Spark Structured Streaming | Completed |
+| Window Aggregation and Checkpointing | Completed |
+| Apache Cassandra Setup | Completed |
+| Cassandra Keyspace and Table Design | Completed |
+| Spark Cassandra Integration | Completed |
+| Cassandra Data Integrity Validation | Completed |
+| CQL Query Validation | Completed |
+| Event Manifest and Reproducibility Improvements | Syntax Tested |
+| Streaming and Cassandra Documentation | Completed |
 | Dataset Handover and Recipient Verification | Pending Verification |
 | Spark SQL and Business Analytics | Pending |
 | Business Visualization and Recommendations | Pending |
@@ -680,6 +865,7 @@ Dokumentasi pendukung proyek tersedia pada:
 - [Dataset Documentation](docs/dataset_documentation.md)
 - [System Architecture](docs/system_architecture.md)
 - [Spark Processing](docs/spark_processing.md)
+- [Streaming and Cassandra Documentation](docs/streaming_and_cassandra.md)
 - [Data Quality Report](docs/data_quality_report.md)
 - [Data Dictionary](docs/data_dictionary.md)
 - [EDA Visualization](docs/eda_visualization.html)
@@ -691,6 +877,20 @@ Dokumentasi pendukung proyek tersedia pada:
 - [MapReduce Results](mapreduce/results/)
 
 Dokumentasi screenshot nomor 01–17 mencakup konfigurasi Docker, pengujian HDFS dan YARN, MapReduce Pi, Data Ingestion, pengujian mapper dan reducer, implementasi MapReduce, serta validasi hasil pengolahan. Nomor 18–44 mencakup setup Spark, EDA, preprocessing, feature engineering, integrasi, validasi HDFS, dan ekspor dataset. Bukti utama: [Spark Master](docs/screenshots/21_spark_master_overview.png), [validasi cleaning](docs/screenshots/34b_cleaning_validation.png), [validasi fitur](docs/screenshots/35c_feature_engineering_validation.png), [validasi join](docs/screenshots/38a_join_validation.png), [validasi akhir](docs/screenshots/43a_final_data_validation.png), [HDFS health](docs/screenshots/43b_final_hdfs_health.png), dan [ekspor](docs/screenshots/44b_export_validation.png).
+Dokumentasi screenshot nomor 45–48 mencakup integrasi pekerjaan anggota 2 melalui GitHub. Nomor 49–59 mencakup pemeriksaan sumber daya, konfigurasi Kafka, pengujian producer dan consumer, persiapan event, serta Spark Structured Streaming. Nomor 60–64 mencakup konfigurasi Cassandra, pembuatan schema, integrasi Spark dan Cassandra, validasi integritas data, serta pengujian CQL.
+
+Bukti utama implementasi streaming dan Cassandra:
+
+- [Streaming Event Preparation](docs/screenshots/56_streaming_event_preparation.png)
+- [Kafka Event Production](docs/screenshots/57_kafka_event_production.png)
+- [Spark Kafka Validation](docs/screenshots/58_spark_kafka_validation.png)
+- [Streaming Window Aggregation](docs/screenshots/59a_streaming_window_aggregation.png)
+- [Streaming Result Validation](docs/screenshots/59b_streaming_result_validation.png)
+- [Cassandra Table Schema](docs/screenshots/62_cassandra_table_schema.png)
+- [Spark Cassandra Integration](docs/screenshots/63a_spark_cassandra_integration.png)
+- [Cassandra Data Integrity](docs/screenshots/63b_cassandra_data_integrity.png)
+- [Cassandra Query Validation](docs/screenshots/64a_cassandra_query_validation.png)
+- [Cassandra Category Query](docs/screenshots/64b_cassandra_category_query.png)
 
 ## Data Limitations
 
@@ -726,6 +926,9 @@ Dokumentasi screenshot nomor 01–17 mencakup konfigurasi Docker, pengujian HDFS
 <picture><img alt="PySpark" src="https://img.shields.io/badge/PySpark-D5A373?style=flat&logo=apachespark&logoColor=white"></picture>
 <picture><img alt="Spark SQL" src="https://img.shields.io/badge/Spark%20SQL-789BA8?style=flat&logo=apachespark&logoColor=white"></picture>
 <picture><img alt="Apache Parquet" src="https://img.shields.io/badge/Apache%20Parquet-91A982?style=flat&logo=apacheparquet&logoColor=white"></picture>
+<picture><img alt="Apache Kafka" src="https://img.shields.io/badge/Apache%20Kafka-8C899B?style=flat&logo=apachekafka&logoColor=white"></picture>
+<picture><img alt="Spark Structured Streaming" src="https://img.shields.io/badge/Structured%20Streaming-CE8275?style=flat&logo=apachespark&logoColor=white"></picture>
+<picture><img alt="Apache Cassandra" src="https://img.shields.io/badge/Apache%20Cassandra-7895B2?style=flat&logo=apachecassandra&logoColor=white"></picture>
 <picture><img alt="Python" src="https://img.shields.io/badge/Python-7895B2?style=flat&logo=python&logoColor=white"></picture>
 <picture><img alt="Pandas" src="https://img.shields.io/badge/Pandas-9785BA?style=flat&logo=pandas&logoColor=white"></picture>
 <picture><img alt="Matplotlib" src="https://img.shields.io/badge/Matplotlib-789BA8?style=flat&logo=python&logoColor=white"></picture>
