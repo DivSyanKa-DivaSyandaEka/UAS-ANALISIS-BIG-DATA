@@ -1,0 +1,13 @@
+# Libraries for data visualization
+pandas==2.2.3
+numpy==2.2.6
+matplotlib==3.10.3
+seaborn==0.13.2
+
+# Jupyter Notebook environment
+jupyter-core==5.7.2
+ipykernel==6.29.5
+
+# Notebook and image validation
+nbformat==5.11.1
+pillow==11.2.1

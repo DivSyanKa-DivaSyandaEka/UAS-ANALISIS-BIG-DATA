@@ -1,0 +1,7 @@
+age_group,total_purchase_records,total_respondents,known_category_records,unknown_category_records,category_coverage_pct,small_group
+18 - 24 years,160303,767,152714,7589,95.2658,false
+25 - 34 years,574004,1813,546944,27060,95.2857,false
+35 - 44 years,557795,1240,530057,27738,95.0272,false
+45 - 54 years,313572,677,297638,15934,94.9186,false
+55 - 64 years,150592,374,142909,7683,94.8981,false
+65 and older,54527,155,51296,3231,94.0745,false

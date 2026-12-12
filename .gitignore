@@ -3,8 +3,46 @@
 !/data/.gitkeep
 
 # Generated outputs
-/output/
+/output/*
 *.parquet
+
+# Aggregated CSV files for visualization
+!/output/csv/
+/output/csv/*
+!/output/csv/q1_age_coverage.csv
+!/output/csv/q1_age_category_top5.csv
+!/output/csv/q2_income_summary.csv
+!/output/csv/q3_gender_summary.csv
+!/output/csv/q3_gender_category_top5.csv
+!/output/csv/q4_annual_summary.csv
+!/output/csv/q4_age_trend.csv
+!/output/csv/q4_income_trend.csv
+!/output/csv/q5_segment_summary.csv
+!/output/csv/q5_spending_top10.csv
+!/output/csv/q5_frequency_top10.csv
+!/output/csv/q6_segment_summary.csv
+!/output/csv/q6_category_top5.csv
+!/output/csv/q6_spending_top10.csv
+
+# Visualization figures
+!/output/figures/
+/output/figures/*
+!/output/figures/q1_01_category_coverage.png
+!/output/figures/q1_02_top5_category_by_age.png
+!/output/figures/q2_01_avg_spending_by_income.png
+!/output/figures/q2_02_avg_purchase_frequency_by_income.png
+!/output/figures/q3_01_top5_category_by_gender.png
+!/output/figures/q3_02_avg_spending_by_gender.png
+!/output/figures/q3_03_avg_purchase_frequency_by_gender.png
+!/output/figures/q4_01_annual_purchase_trends.png
+!/output/figures/q4_02_annual_per_respondent.png
+!/output/figures/q4_03_purchase_trends_by_age.png
+!/output/figures/q4_04_purchase_trends_by_income.png
+!/output/figures/q5_01_age_income_heatmaps.png
+!/output/figures/q5_02_top10_spending_segments.png
+!/output/figures/q5_03_top10_frequency_segments.png
+!/output/figures/q6_01_top5_category_by_region_income.png
+!/output/figures/q6_02_top10_spending_by_region_income.png
 
 # Python environment
 __pycache__/
