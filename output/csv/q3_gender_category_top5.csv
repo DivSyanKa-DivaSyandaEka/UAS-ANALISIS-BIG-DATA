@@ -1,0 +1,16 @@
+gender,category,category_purchase_records,category_respondents,total_respondents,known_category_records,small_group,category_share_pct,category_rank,small_category
+Female,ABIS_BOOK,53050,2312,2589,1000483,false,5.3024,1,false
+Female,PET_FOOD,24919,1222,2589,1000483,false,2.4907,2,false
+Female,SHIRT,15873,1875,2589,1000483,false,1.5865,3,false
+Female,NUTRITIONAL_SUPPLEMENT,14672,1538,2589,1000483,false,1.4665,4,false
+Female,GIFT_CARD,10799,1314,2589,1000483,false,1.0794,5,false
+Male,ABIS_BOOK,30839,1804,2310,688882,false,4.4767,1,false
+Male,GIFT_CARD,16290,1240,2310,688882,false,2.3647,2,false
+Male,PET_FOOD,11919,755,2310,688882,false,1.7302,3,false
+Male,NUTRITIONAL_SUPPLEMENT,11158,1141,2310,688882,false,1.6197,4,false
+Male,SHIRT,10439,1398,2310,688882,false,1.5154,5,false
+Other,ABIS_BOOK,2308,101,116,30928,false,7.4625,1,false
+Other,PET_FOOD,468,49,116,30928,false,1.5132,2,false
+Other,SHIRT,443,69,116,30928,false,1.4324,3,false
+Other,GROCERY,337,36,116,30928,false,1.0896,4,false
+Other,ELECTRONIC_CABLE,334,73,116,30928,false,1.0799,5,false

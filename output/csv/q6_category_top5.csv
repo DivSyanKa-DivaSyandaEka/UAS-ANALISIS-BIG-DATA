@@ -1,0 +1,26 @@
+residence_state,income_group,category,total_respondents,known_category_records,category_coverage_pct,category_purchase_records,category_respondents,category_share_pct,category_rank,small_group,income_disclosed,residence_known,small_category,display_eligible
+California,"$25,000 - $49,999",ABIS_BOOK,96,28314,95.6360,846,73,2.9879,1,false,true,true,false,true
+California,"$25,000 - $49,999",PET_FOOD,96,28314,95.6360,688,35,2.4299,2,false,true,true,false,true
+California,"$25,000 - $49,999",SHIRT,96,28314,95.6360,467,60,1.6494,3,false,true,true,false,true
+California,"$25,000 - $49,999",NUTRITIONAL_SUPPLEMENT,96,28314,95.6360,442,52,1.5611,4,false,true,true,false,true
+California,"$25,000 - $49,999",GIFT_CARD,96,28314,95.6360,408,40,1.4410,5,false,true,true,false,true
+California,"$50,000 - $74,999",ABIS_BOOK,105,36999,95.2600,1647,88,4.4515,1,false,true,true,false,true
+California,"$50,000 - $74,999",NUTRITIONAL_SUPPLEMENT,105,36999,95.2600,673,63,1.8190,2,false,true,true,false,true
+California,"$50,000 - $74,999",SHIRT,105,36999,95.2600,622,67,1.6811,3,false,true,true,false,true
+California,"$50,000 - $74,999",PET_FOOD,105,36999,95.2600,581,45,1.5703,4,false,true,true,false,true
+California,"$50,000 - $74,999",ABIS_MUSIC,105,36999,95.2600,486,23,1.3135,5,false,true,true,false,true
+Florida,"$25,000 - $49,999",ABIS_BOOK,89,23410,94.8388,1049,62,4.4810,1,false,true,true,false,true
+Florida,"$25,000 - $49,999",GIFT_CARD,89,23410,94.8388,577,40,2.4648,2,false,true,true,false,true
+Florida,"$25,000 - $49,999",PET_FOOD,89,23410,94.8388,352,34,1.5036,3,false,true,true,false,true
+Florida,"$25,000 - $49,999",SHIRT,89,23410,94.8388,345,57,1.4737,4,false,true,true,false,true
+Florida,"$25,000 - $49,999",NUTRITIONAL_SUPPLEMENT,89,23410,94.8388,325,44,1.3883,5,false,true,true,false,true
+Texas,"$25,000 - $49,999",ABIS_BOOK,113,26985,94.6610,1505,94,5.5772,1,false,true,true,false,true
+Texas,"$25,000 - $49,999",PET_FOOD,113,26985,94.6610,997,37,3.6946,2,false,true,true,false,true
+Texas,"$25,000 - $49,999",SHIRT,113,26985,94.6610,490,66,1.8158,3,false,true,true,false,true
+Texas,"$25,000 - $49,999",GIFT_CARD,113,26985,94.6610,447,53,1.6565,4,false,true,true,false,true
+Texas,"$25,000 - $49,999",CELLULAR_PHONE_CASE,113,26985,94.6610,317,81,1.1747,5,false,true,true,false,true
+Texas,"$50,000 - $74,999",ABIS_BOOK,81,26265,95.3565,1125,67,4.2833,1,false,true,true,false,true
+Texas,"$50,000 - $74,999",PHYSICAL_MOVIE,81,26265,95.3565,518,16,1.9722,2,false,true,true,false,true
+Texas,"$50,000 - $74,999",NUTRITIONAL_SUPPLEMENT,81,26265,95.3565,351,37,1.3364,3,false,true,true,false,true
+Texas,"$50,000 - $74,999",GIFT_CARD,81,26265,95.3565,341,41,1.2983,4,false,true,true,false,true
+Texas,"$50,000 - $74,999",PET_FOOD,81,26265,95.3565,333,24,1.2678,5,false,true,true,false,true

@@ -18,7 +18,7 @@ Proyek ini bertujuan menganalisis pola pembelian konsumen Amazon berdasarkan kar
 
 Data riwayat pembelian konsumen diintegrasikan dengan data survei demografis melalui atribut `Survey ResponseID`. Infrastruktur pemrosesan data dibangun menggunakan Docker Compose, Hadoop Distributed File System (HDFS), YARN, MapReduce, dan Apache Spark dengan pendekatan batch processing.
 
-Hasil analisis diharapkan dapat memberikan wawasan mengenai tren pembelian, preferensi kategori produk, serta perbedaan pengeluaran konsumen berdasarkan karakteristik demografis sebagai bahan pertimbangan dalam pengembangan strategi bisnis.
+Hasil analisis memberikan gambaran mengenai tren pembelian, preferensi kategori produk, serta perbedaan pengeluaran konsumen berdasarkan karakteristik demografis sebagai bahan pertimbangan dalam pengembangan strategi bisnis. Analisis batch menghasilkan 14 tabel Parquet, 14 CSV agregat, dan 16 grafik visualisasi. Sebagai pengembangan tambahan, proyek juga mengimplementasikan simulasi streaming menggunakan Apache Kafka, Spark Structured Streaming, dan Apache Cassandra.
 
 ## Tujuan Proyek
 
@@ -86,7 +86,7 @@ Informasi lebih lengkap mengenai atribut, missing value, validasi dataset, dan k
 
 ## Arsitektur Sistem
 
-Proyek ini menggunakan arsitektur batch processing dengan komponen utama yang dijalankan dalam lingkungan Docker Compose.
+Proyek ini menggunakan arsitektur batch processing dengan komponen utama yang dijalankan dalam lingkungan Docker Compose. Visualisasi hasil agregasi dilakukan pada Python lokal melalui Jupyter Notebook. Jalur streaming dan Cassandra dijelaskan secara terpisah pada bagian implementasi tambahan.
 
 | Komponen | Fungsi |
 |---|---|
@@ -123,7 +123,9 @@ flowchart TD
     J --> L["Spark SQL"]
     K --> M["HDFS - Output Parquet"]
     L --> M
-    M --> N["Visualization"]
+    M --> X["HDFS - Aggregated CSV"]
+    X --> Y["Local CSV"]
+    Y --> N["Jupyter Notebook - Visualization"]
     N --> O["Business Insights"]
     T --> R["Final Report"]
     O --> R
@@ -135,13 +137,13 @@ flowchart TD
     classDef output fill:#EEE5F5,stroke:#A994BA,color:#333
 
     class A,B source
-    class C,PV,F,CP,J,M storage
+    class C,PV,F,CP,J,M,X,Y storage
     class V,D processing
     class E,G,H,FE,I,K,L spark
     class T,N,O,R output
 ```
 
-Diagram infrastruktur awal dapat dilihat pada [System Architecture](docs/system_architecture.md). Konfigurasi Spark dan alur pengolahan lanjutan dijelaskan dalam [Spark Processing](docs/spark_processing.md). Tahap analisis bisnis dan output analitik pada diagram masih merupakan rencana pengerjaan anggota 3.
+Diagram infrastruktur awal dapat dilihat pada [System Architecture](docs/system_architecture.md). Konfigurasi Spark dan alur pengolahan lanjutan dijelaskan dalam [Spark Processing](docs/spark_processing.md). Tahap analisis bisnis, penyimpanan Parquet, ekspor CSV, dan visualisasi pada diagram telah selesai dikerjakan oleh anggota 3. Diagram ini menggambarkan jalur batch; jalur streaming dan Cassandra tersedia pada [Streaming and Cassandra Documentation](docs/streaming_and_cassandra.md).
 
 ## Metode
 
@@ -169,10 +171,10 @@ Tahapan pengerjaan proyek meliputi:
    Menggabungkan data pembelian dan data survei menggunakan `survey_response_id` melalui Left Join dengan strategi Broadcast Join, kemudian memvalidasi dan menyimpan dataset gabungan sebagai Parquet di HDFS.
 
 8. **Data Analysis**  
-   Melakukan analisis pola pembelian konsumen menggunakan Spark DataFrame API dan Spark SQL.
+   Memvalidasi kembali dataset gabungan dan menjawab enam pertanyaan bisnis menggunakan Spark DataFrame API dan Spark SQL. Hasil agregasi disimpan sebagai 14 tabel Parquet di HDFS.
 
 9. **Data Visualization and Business Insights**  
-   Menyajikan hasil analisis dalam bentuk visualisasi, interpretasi, dan rekomendasi bisnis.
+   Mengekspor hasil agregasi menjadi 14 CSV, menyalinnya ke perangkat lokal, dan menghasilkan 16 grafik melalui Jupyter Notebook. Hasil analisis digunakan untuk menyusun interpretasi, rekomendasi bisnis, dan KPI evaluasi.
 
 ## Struktur Repository
 
@@ -189,7 +191,9 @@ Tahapan pengerjaan proyek meliputi:
 │   ├── eda_visualization.html
 │   ├── panduan_anggota_3.md
 │   ├── spark_processing.md
-│   └── streaming_and_cassandra.md
+│   ├── streaming_and_cassandra.md
+│   ├── business_insights.md
+│   └── environment_anggota_3.md
 ├── jobs/
 │   ├── 00_test_spark_hdfs.py
 │   ├── 01_exploration.py
@@ -203,7 +207,17 @@ Tahapan pengerjaan proyek meliputi:
 │   ├── 07_structured_streaming.py
 │   ├── 08_create_cassandra_schema.cql
 │   ├── 09_save_to_cassandra.py
-│   └── 10_validate_cassandra.cql
+│   ├── 10_validate_cassandra.cql
+│   ├── verify_integrated_input.py
+│   ├── validate_integrated_quality.py
+│   ├── 11_analysis_q1_age_category.py
+│   ├── 12_analysis_q2_income.py
+│   ├── 13_analysis_q3_gender.py
+│   ├── 14_analysis_q4_purchase_trends.py
+│   ├── 15_analysis_q5_age_income.py
+│   ├── 16_analysis_q6_region_income.py
+│   ├── 17_validate_analysis_outputs.py
+│   └── 18_export_visualization_csv.py
 ├── mapreduce/
 │   ├── mapper.py
 │   ├── reducer.py
@@ -212,6 +226,10 @@ Tahapan pengerjaan proyek meliputi:
 │       ├── category_count.tsv
 │       └── top_10_categories.csv
 ├── notebooks/
+│   └── visualization.ipynb
+├── output/
+│   ├── csv/                     # 14 CSV agregat
+│   └── figures/                 # 16 grafik PNG
 ├── scripts/
 │   ├── setup_hadoop.ps1
 │   ├── ingest_data.ps1
@@ -222,6 +240,7 @@ Tahapan pengerjaan proyek meliputi:
 ├── .gitignore
 ├── config
 ├── docker-compose.yml
+├── requirements-visualization.txt
 └── README.md
 ```
 
@@ -230,11 +249,13 @@ Tahapan pengerjaan proyek meliputi:
 | Folder | Keterangan |
 |---|---|
 | `data/` | Penyimpanan dataset mentah, hasil pengolahan, event streaming, manifest, checkpoint, dan cache konektor secara lokal (tidak dilacak Git, kecuali `.gitkeep`). |
-| `docs/` | Dokumentasi dataset, arsitektur, Spark, kualitas data, visualisasi EDA, Kafka, Cassandra, panduan serah terima, dan screenshot implementasi. |
-| `jobs/` | Program pengujian koneksi, EDA, preprocessing, integrasi data, Kafka Producer, Structured Streaming, dan pengolahan Cassandra. |
+| `docs/` | Dokumentasi dataset, arsitektur, Spark, kualitas data, visualisasi EDA, Kafka, Cassandra, serah terima, environment, business insights, dan screenshot implementasi. |
+| `jobs/` | Program pengujian koneksi, EDA, preprocessing, integrasi, Kafka Producer, Structured Streaming, Cassandra, validasi dataset gabungan, analisis Q1–Q6, validasi hasil, dan ekspor CSV. |
 | `mapreduce/` | Program mapper, reducer, dan ringkasan hasil. |
 | `mapreduce/results/` | Hasil agregasi MapReduce. |
-| `notebooks/` | Direktori untuk eksplorasi, analisis, dan visualisasi data. |
+| `notebooks/` | Notebook visualisasi hasil agregasi enam pertanyaan bisnis. |
+| `output/csv/` | CSV agregat untuk visualisasi (bukan catatan pembelian individu). |
+| `output/figures/` | Grafik PNG hasil notebook. |
 | `scripts/` | Script validasi dataset dan otomatisasi Hadoop. |
 
 Dataset mentah dan Parquet hasil integrasi tidak disertakan dalam repository. Dataset mentah dapat diperoleh dari sumber resmi Harvard Dataverse. Dataset gabungan dapat direproduksi melalui pipeline atau diterima melalui penyimpanan bersama kelompok dengan akses terbatas.
@@ -248,6 +269,7 @@ Dataset mentah dan Parquet hasil integrasi tidak disertakan dalam repository. Da
 - Git.
 - Python 3 untuk validasi dataset dan pengolahan hasil lokal.
 - Visual Studio Code atau code editor lainnya.
+- Untuk visualisasi: Python 3.10.11 (versi yang diuji), ekstensi Python dan Jupyter pada VS Code, serta library dalam `requirements-visualization.txt`.
 - RAM minimal 8 GB.
 - Ruang penyimpanan kosong minimal 20 GB.
 
@@ -434,7 +456,7 @@ Jalankan kembali kedua layanan dengan `docker compose start resourcemanager node
 
 ### 8. Run Spark Processing
 
-Jalankan job berikut secara berurutan. Fungsi PowerShell ini menggunakan konfigurasi yang berhasil diuji pada laptop anggota 2 (driver 512 MiB, executor 768 MiB, 2 core, 8 shuffle partitions).
+Jalankan job berikut secara berurutan. Fungsi PowerShell ini menggunakan konfigurasi yang berhasil digunakan pada tahap preprocessing anggota 2 dan analisis anggota 3 (driver 512 MiB, executor 768 MiB, 2 core, 8 shuffle partitions).
 
 ```powershell
 function Invoke-SparkJob {
@@ -491,7 +513,121 @@ df = spark.read.parquet("hdfs://namenode:8020/user/hadoop/clean/data_gabungan")
 df.createOrReplaceTempView("amazon_purchases")
 ```
 
-Anggota 3 dapat mereproduksi pipeline atau menggunakan paket `data_gabungan.zip` yang disediakan secara terpisah. Panduan ekstraksi, ingest HDFS, verifikasi, dan definisi metrik terdapat pada [Panduan Anggota 3](docs/panduan_anggota_3.md). Analisis bisnis dan output analitik belum dilaporkan sebagai selesai.
+Anggota 3 dapat menggunakan hasil integrasi dari langkah 8–9 atau paket `data_gabungan.zip` yang disediakan melalui penyimpanan bersama kelompok. Untuk paket tersebut, ikuti [Panduan Anggota 3](docs/panduan_anggota_3.md) untuk ekstraksi dan ingestion ke HDFS. Jangan mengulang preprocessing jika dataset gabungan telah tersedia dan tervalidasi.
+
+Pada laptop anggota 3, SHA256 paket telah cocok dengan checksum serah terima. Paket berukuran 122.726.628 byte, dengan SHA256:
+
+```text
+36DEF8EFE83EA34120B5D6304B968B7B38037F6E6BCA6A805E4E4845703FD2FD
+```
+
+Pastikan NameNode, DataNode, Spark Master, dan Spark Worker aktif, NameNode keluar dari safe mode, dan Spark Worker terdaftar. Definisikan fungsi `Invoke-SparkJob` pada langkah 8 di sesi PowerShell yang sama, kemudian jalankan script validasi yang sudah tersedia di repository:
+
+```powershell
+Invoke-SparkJob "verify_integrated_input.py"
+Invoke-SparkJob "validate_integrated_quality.py"
+```
+
+Target validasi: 1.810.793 catatan, 19 atribut, 5.026 responden, 1.971.309 unit, total nilai USD 43.125.629,76, dan periode 2018–2022. Hentikan proses jika validasi gagal.
+
+### 11. Run Business Analytics
+
+Periksa dahulu output HDFS:
+
+```powershell
+docker compose exec namenode hdfs dfs -ls /user/hadoop/output
+```
+
+Script analisis dan ekspor memakai mode `errorifexists` sehingga tidak menimpa output yang sudah tersedia. Jalankan Q1–Q6 hanya jika direktori hasil analisis belum ada. Jika hasil sebelumnya lengkap dan masih digunakan, lewati Q1–Q6 dan jalankan validasi pada langkah 12. Untuk reproduksi penuh, koordinasikan pemindahan hasil lama dari `/user/hadoop/output/analysis` dan `/user/hadoop/output/visualization` ke direktori backup HDFS yang unik terlebih dahulu. Jangan menghapus dataset input, volume HDFS, atau hasil anggota lain. Jika hanya sebagian output tersedia, periksa dan amankan hasil parsial sebelum menjalankan ulang.
+
+```powershell
+Invoke-SparkJob "11_analysis_q1_age_category.py"
+Invoke-SparkJob "12_analysis_q2_income.py"
+Invoke-SparkJob "13_analysis_q3_gender.py"
+Invoke-SparkJob "14_analysis_q4_purchase_trends.py"
+Invoke-SparkJob "15_analysis_q5_age_income.py"
+Invoke-SparkJob "16_analysis_q6_region_income.py"
+```
+
+Jalankan setiap job secara berurutan dan hentikan proses apabila salah satu job gagal.
+
+### 12. Validate Analytics and Export CSV
+
+```powershell
+Invoke-SparkJob "17_validate_analysis_outputs.py"
+docker compose exec namenode hdfs fsck /user/hadoop/output/analysis -files -blocks
+```
+
+Target hasil: 14 tabel Parquet, total 223.864 baris agregat, dan status HDFS `HEALTHY`. Jumlah baris agregat bukan jumlah catatan pembelian pada dataset sumber.
+
+Jika direktori `/user/hadoop/output/visualization` belum tersedia, jalankan:
+
+```powershell
+Invoke-SparkJob "18_export_visualization_csv.py"
+```
+
+Jika hasil ekspor sudah tersedia, gunakan hasil tersebut setelah memastikan konsisten dengan hasil analisis yang digunakan. Jangan mencampurkan hasil dari dua eksekusi berbeda.
+
+```powershell
+docker compose exec namenode hdfs dfs -ls /user/hadoop/output/visualization
+docker compose exec namenode hdfs fsck /user/hadoop/output/visualization -files -blocks
+```
+
+Target: 14 direktori ekspor, masing-masing berisi satu file `part-*.csv` dengan header dan `_SUCCESS`, total 379 baris data. Hasil agregat tersebut merupakan input notebook visualisasi.
+
+### 13. Copy CSV to Local Storage
+
+Jika hanya ingin menjalankan visualisasi dengan CSV yang tersedia di repository, langkah ini dapat dilewati. Untuk mengambil hasil ekspor baru dari HDFS, gunakan nama direktori hasil yang terlihat pada langkah 12. Contoh di bawah menggunakan nama direktori yang sama dengan nama CSV tanpa ekstensi.
+
+Simpan hasil penyalinan pada folder sementara yang terpisah agar CSV lama tidak tertimpa. Jalankan dari root repository:
+
+```powershell
+$names = @(
+    "q1_age_coverage", "q1_age_category_top5",
+    "q2_income_summary",
+    "q3_gender_summary", "q3_gender_category_top5",
+    "q4_annual_summary", "q4_age_trend", "q4_income_trend",
+    "q5_segment_summary", "q5_spending_top10", "q5_frequency_top10",
+    "q6_segment_summary", "q6_category_top5", "q6_spending_top10"
+)
+
+$stamp = [guid]::NewGuid().ToString("N")
+$target = ".\output\csv_export_$stamp"
+$remote = "/tmp/abd_csv_$stamp"
+New-Item -ItemType Directory -Path $target -ErrorAction Stop | Out-Null
+docker compose exec -T namenode mkdir $remote
+if ($LASTEXITCODE -ne 0) { throw "Gagal membuat folder sementara" }
+
+foreach ($name in $names) {
+    $source = "/user/hadoop/output/visualization/$name/part-*.csv"
+    docker compose exec -T namenode hdfs dfs -get $source "$remote/$name.csv"
+    if ($LASTEXITCODE -ne 0) { throw "Gagal mengambil $name dari HDFS" }
+    docker compose cp "namenode:${remote}/$name.csv" (Join-Path $target "$name.csv")
+    if ($LASTEXITCODE -ne 0) { throw "Gagal menyalin $name ke lokal" }
+}
+
+Get-ChildItem $target -File -Filter "*.csv" | Measure-Object -Property Length -Sum
+```
+
+Jika nama direktori di HDFS berbeda, sesuaikan `$source` berdasarkan daftar aktual sebelum menjalankan perintah. Pastikan 14 CSV lengkap, memiliki header yang benar, dan konsisten dengan hasil analisis. Ukuran total pada eksekusi anggota 3 adalah 37.623 byte. Bandingkan checksum file lokal dengan file sementara pada NameNode (misalnya `Get-FileHash` dan `sha256sum`) sebelum menggunakan hasil baru. Setelah pemeriksaan, salin CSV tervalidasi ke `output/csv/`; amankan CSV lama terlebih dahulu jika ada. Folder sementara pada container dapat dibersihkan setelah salinan berhasil diperiksa.
+
+### 14. Run Business Visualization
+
+Visualisasi dijalankan pada Python lokal, bukan pada container Spark. Jika 14 CSV agregat sudah tersedia di `output/csv/`, Docker tidak perlu berjalan untuk langkah ini.
+
+Pada environment baru, siapkan library menggunakan Python 3.10 yang sesuai:
+
+```powershell
+python --version
+python -m pip install -r requirements-visualization.txt
+code ".\notebooks\visualization.ipynb"
+```
+
+Pilih kernel Python yang sesuai di VS Code dengan ekstensi Python dan Jupyter. Jalankan seluruh cell dari awal menggunakan Restart Kernel and Run All Cells. Notebook membaca 14 CSV (379 baris agregat) dan menyimpan 16 grafik PNG dengan pengaturan 300 DPI pada `output/figures/`. Periksa bahwa seluruh cell berhasil dijalankan dan tidak terdapat error. Notebook akan menyimpan ulang grafik dengan nama yang sama; amankan grafik sebelumnya jika diperlukan.
+
+Versi software, library, resource, dan kendala teknis tersedia pada [Dokumentasi Environment Anggota 3](docs/environment_anggota_3.md). Rangkuman hasil serta rekomendasi tersedia pada [Business Insights](docs/business_insights.md).
+
+Job individual, penyalinan CSV, dan notebook telah berhasil dijalankan pada environment anggota 3. Rangkaian perintah ringkas di README ini, termasuk loop penyalinan CSV, belum diuji sebagai satu pipeline pada perangkat baru.
 
 ### Important Notes
 
@@ -647,7 +783,7 @@ Seluruh catatan pembelian memiliki pasangan survei (100%). Tidak ditemukan missi
 
 Pembacaan kembali Parquet mengonfirmasi jumlah baris, atribut, tipe data, jumlah responden, total nilai pembelian, quantity, periode, dan kelengkapan atribut demografi. HDFS menggunakan replication factor 1 pada satu DataNode; tidak menyediakan redundansi antarnode.
 
-Dataset telah diekspor ke folder lokal `data/processed/data_gabungan` dengan jumlah dan ukuran file yang sama dengan HDFS. Paket `data_gabungan.zip` berhasil dibuat (122.726.628 byte); paket disediakan melalui penyimpanan bersama kelompok, tidak diunggah ke GitHub. Penerimaan dan verifikasi pada laptop anggota 3 masih perlu dilakukan.
+Dataset telah diekspor ke folder lokal `data/processed/data_gabungan` dengan jumlah dan ukuran file yang sama dengan HDFS. Paket `data_gabungan.zip` berhasil dibuat (122.726.628 byte); paket disediakan melalui penyimpanan bersama kelompok, tidak diunggah ke GitHub. Paket telah diterima dan diverifikasi oleh anggota 3 melalui SHA256, pemeriksaan hasil ekstraksi, validasi HDFS, dan pembacaan ulang menggunakan Spark. Jumlah catatan, atribut, responden, quantity, nilai pembelian, serta periode analisis sesuai dengan hasil integrasi.
 
 Dokumentasi lebih lengkap: [Spark Processing](docs/spark_processing.md), [Data Quality Report](docs/data_quality_report.md), [Data Dictionary](docs/data_dictionary.md), dan [Panduan Anggota 3](docs/panduan_anggota_3.md).
 
@@ -815,11 +951,66 @@ Implementasi awal telah berhasil diuji. Penyesuaian kode menggunakan event manif
 
 ## Business Insights
 
-Analisis bisnis berfokus pada enam pertanyaan bisnis yang telah dirumuskan berdasarkan karakteristik demografis konsumen Amazon.
+Analisis enam pertanyaan bisnis telah diselesaikan menggunakan Spark DataFrame API dan Spark SQL terhadap dataset gabungan periode 2018–2022. Hasil analisis disimpan di HDFS dan hasil agregasi kecil digunakan untuk visualisasi lokal.
 
-Dataset input sudah tervalidasi. Analisis enam pertanyaan bisnis menggunakan Spark DataFrame API dan minimal satu analisis Spark SQL, penyimpanan hasil analitik di HDFS, visualisasi, interpretasi, dan rekomendasi merupakan pekerjaan lanjutan anggota 3. Belum ada klaim hasil analisis bisnis final pada tahap ini.
+### 1. Analytics Results and Validation
 
-Perbandingan preferensi kategori menggunakan proporsi kategori yang diketahui dalam kelompok demografi (laporkan cakupan `Unknown` secara terpisah). Pengeluaran dan frekuensi dibandingkan per responden; frekuensi aktual didefinisikan sebagai jumlah catatan pembelian, bukan pesanan unik. Gunakan `residence_state` untuk analisis wilayah tempat tinggal, bukan `shipping_state`.
+| Pertanyaan bisnis | Tabel Parquet | Grafik | Temuan utama |
+|---|---:|---:|---|
+| Q1 — Usia dan kategori produk | 2 | 2 | ABIS_BOOK menempati peringkat pertama pada seluruh kelompok usia. Proporsi tertinggi terdapat pada usia 18–24 tahun (6,84%). PET_FOOD berada pada peringkat kedua pada kelompok usia 35 tahun ke atas. |
+| Q2 — Pendapatan dan pengeluaran | 1 | 2 | Pada kelompok yang mengungkapkan pendapatan, rata-rata pengeluaran dan frekuensi pembelian meningkat seiring kelompok pendapatan. Kelompok pendapatan USD 150.000 atau lebih memiliki rata-rata pengeluaran USD 13.957,31 dan 530,60 catatan per responden selama periode analisis. |
+| Q3 — Gender | 2 | 3 | Kelompok perempuan memiliki rata-rata pengeluaran USD 8.929,19 dan 407,00 catatan per responden, tertinggi pada sampel. ABIS_BOOK menempati peringkat pertama pada kelompok perempuan, laki-laki, dan lainnya yang ditampilkan dalam grafik kategori. |
+| Q4 — Tren tahunan | 3 | 4 | Jumlah catatan dan total pengeluaran meningkat hingga 2021 (467.870 catatan; USD 11.120.069,65), lalu menurun pada 2022. Kelompok usia 45–54 tahun memiliki rata-rata frekuensi tertinggi setiap tahun. |
+| Q5 — Usia dan pendapatan | 3 | 3 | Di antara segmen yang memenuhi syarat ranking, usia 45–54 tahun dengan pendapatan USD 150.000 atau lebih (90 responden) berada di posisi pertama pada kedua metrik: USD 16.722,18 dan 631,91 catatan per responden. |
+| Q6 — Wilayah dan pendapatan | 3 | 2 | ABIS_BOOK menempati peringkat pertama pada lima segmen besar yang ditampilkan. Massachusetts dengan pendapatan USD 150.000 atau lebih (20 responden) memiliki rata-rata pengeluaran tertinggi di antara segmen yang memenuhi syarat ranking, sebesar USD 18.473,89. |
+| **Total** | **14** | **16** | |
+
+| Indikator validasi | Hasil |
+|---|---:|
+| Tabel Parquet agregat | 14 |
+| Total baris tabel Parquet agregat | 223.864 |
+| CSV untuk visualisasi | 14 |
+| Total baris CSV (tanpa header) | 379 |
+| Checksum salinan CSV yang sesuai | 14 dari 14 |
+| Notebook visualisasi | 1 |
+| Grafik PNG | 16 |
+| Status HDFS pada hasil analisis dan ekspor | HEALTHY |
+| Error pada eksekusi notebook terakhir | 0 |
+
+Hasil validasi analisis mencakup kelengkapan tabel, konsistensi agregasi terhadap dataset sumber, kunci agregasi, serta aturan penyajian dan ranking. Hasil tersebut tidak merupakan pengujian independen pada perangkat lain.
+
+### 2. Output and Visualization
+
+| Output | Lokasi |
+|---|---|
+| Dataset gabungan | `/user/hadoop/clean/data_gabungan` (HDFS) |
+| Hasil analisis Parquet | `/user/hadoop/output/analysis` (HDFS) |
+| Hasil ekspor CSV | `/user/hadoop/output/visualization` (HDFS) |
+| CSV lokal | [output/csv/](output/csv/) |
+| Notebook | [visualization.ipynb](notebooks/visualization.ipynb) |
+| Grafik PNG | [output/figures/](output/figures/) |
+
+Contoh grafik untuk masing-masing pertanyaan bisnis:
+
+- Q1: [Preferensi kategori berdasarkan usia](output/figures/q1_02_top5_category_by_age.png)
+- Q2: [Rata-rata pengeluaran berdasarkan pendapatan](output/figures/q2_01_avg_spending_by_income.png)
+- Q3: [Rata-rata frekuensi berdasarkan gender](output/figures/q3_03_avg_purchase_frequency_by_gender.png)
+- Q4: [Tren pembelian tahunan](output/figures/q4_01_annual_purchase_trends.png)
+- Q5: [Heatmap usia dan pendapatan](output/figures/q5_01_age_income_heatmaps.png)
+- Q6: [Peringkat pengeluaran wilayah dan pendapatan](output/figures/q6_02_top10_spending_by_region_income.png)
+
+### 3. Interpretation and Business Recommendations
+
+- Preferensi ABIS_BOOK yang konsisten dapat menjadi dasar pengujian promosi lintas usia, sedangkan kategori lain seperti PET_FOOD dapat dipertimbangkan untuk penawaran yang lebih spesifik.
+- Perbedaan pengeluaran dan frekuensi berdasarkan pendapatan dapat digunakan sebagai pertimbangan segmentasi penawaran, dengan menguji respons terhadap produk premium atau promosi harga yang lebih terjangkau.
+- Perbedaan pola menurut gender, wilayah, dan kombinasi demografi dapat mendukung pengujian personalisasi dengan mempertimbangkan riwayat pembelian serta ukuran sampel.
+- Tren tahunan dapat digunakan sebagai masukan untuk perencanaan permintaan, bukan sebagai prediksi pasti. Segmen dengan rata-rata pengeluaran tinggi dapat dipertimbangkan sebagai kandidat pilot sebelum perluasan strategi bisnis.
+
+Perbandingan preferensi kategori menggunakan proporsi catatan dengan kategori diketahui dalam masing-masing kelompok. Cakupan `Unknown` dilaporkan secara terpisah, tetapi catatan tersebut tetap masuk perhitungan total pengeluaran dan frekuensi. Frekuensi berarti jumlah catatan pembelian, bukan jumlah pesanan unik. Pengeluaran dan frekuensi dibandingkan per responden (per responden aktif untuk analisis tahunan). Analisis wilayah menggunakan `residence_state`, bukan `shipping_state`.
+
+Untuk penyajian segmen gabungan dan kategori yang memerlukan pembatasan, minimum 10 responden digunakan sebagai aturan awal. Kelompok yang tidak mengungkapkan pendapatan tetap dapat ditampilkan secara terpisah apabila memenuhi batas minimum, tetapi tidak masuk ranking pendapatan. Batas minimum tersebut bukan jaminan keterwakilan statistik atau anonimitas. Temuan Q5 dan Q6 perlu dibaca bersama jumlah responden; segmen berpengeluaran tinggi belum tentu memiliki pasar terbesar.
+
+Interpretasi bersifat deskriptif, bukan bukti hubungan sebab-akibat. Rekomendasi, KPI evaluasi, dan keterbatasan lengkap tersedia pada [Business Insights dan Rekomendasi Bisnis](docs/business_insights.md).
 
 ## Project Progress
 
@@ -853,9 +1044,12 @@ Perbandingan preferensi kategori menggunakan proporsi kategori yang diketahui da
 | CQL Query Validation | Completed |
 | Event Manifest and Reproducibility Improvements | Syntax Tested |
 | Streaming and Cassandra Documentation | Completed |
-| Dataset Handover and Recipient Verification | Pending Verification |
-| Spark SQL and Business Analytics | Pending |
-| Business Visualization and Recommendations | Pending |
+| Dataset Handover and Recipient Verification | Completed |
+| Spark SQL and Business Analytics (Q1–Q6) | Completed |
+| Analytical Parquet and CSV Validation | Completed |
+| Business Visualization and Recommendations | Completed |
+| Analysis Environment Documentation | Completed |
+| Integration of Member 3 into GitHub | In Progress |
 | Final Report and Presentation | In Progress |
 
 ## Documentation
@@ -870,6 +1064,12 @@ Dokumentasi pendukung proyek tersedia pada:
 - [Data Dictionary](docs/data_dictionary.md)
 - [EDA Visualization](docs/eda_visualization.html)
 - [Panduan Anggota 3](docs/panduan_anggota_3.md)
+- [Dokumentasi Environment Anggota 3](docs/environment_anggota_3.md)
+- [Business Insights dan Rekomendasi Bisnis](docs/business_insights.md)
+- [Requirements Visualization](requirements-visualization.txt)
+- [Visualization Notebook](notebooks/visualization.ipynb)
+- [Aggregated CSV](output/csv/)
+- [Visualization Figures](output/figures/)
 - [PySpark Jobs](jobs/)
 - [Implementation Screenshots](docs/screenshots/)
 - [MapReduce Scripts](mapreduce/)
@@ -892,6 +1092,8 @@ Bukti utama implementasi streaming dan Cassandra:
 - [Cassandra Query Validation](docs/screenshots/64a_cassandra_query_validation.png)
 - [Cassandra Category Query](docs/screenshots/64b_cassandra_category_query.png)
 
+Dokumentasi bukti anggota 3 mencakup verifikasi dataset gabungan, analisis Q1–Q6, validasi Parquet, ekspor dan penyalinan CSV, serta validasi notebook dan grafik. Screenshot anggota 3 dipilih untuk repository setelah pemeriksaan privasi.
+
 ## Data Limitations
 
 - Dataset merupakan sampel riwayat pembelian pengguna Amazon di Amerika Serikat.
@@ -904,6 +1106,8 @@ Bukti utama implementasi streaming dan Cassandra:
 - Nilai pembelian dihitung dari harga per unit × quantity, bukan pendapatan resmi perusahaan Amazon.
 - Cakupan data tahun 2023–2024 tidak diasumsikan setara dengan tahun sebelumnya; periode analisis dibatasi pada 2018–2022.
 - Perbandingan antarkelompok demografis perlu mempertimbangkan perbedaan jumlah responden, khususnya kombinasi wilayah dan pendapatan dengan kelompok kecil. Jawaban `Prefer not to say` tidak boleh dianggap sebagai tingkat pendapatan tertentu.
+- Batas minimum 10 responden pada penyajian segmen dan kategori tertentu merupakan aturan praktis, bukan jaminan kecukupan statistik atau anonimitas. Ranking merupakan perbandingan deskriptif pada segmen yang memenuhi syarat, bukan ukuran besarnya pasar.
+- Rekomendasi bisnis merupakan usulan berdasarkan pola pada sampel dan belum diuji melalui eksperimen bisnis. KPI seperti conversion rate memerlukan data tambahan yang tidak tersedia pada dataset ini.
 
 ## Referensi
 

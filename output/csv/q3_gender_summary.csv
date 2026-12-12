@@ -1,0 +1,5 @@
+gender,total_respondents,total_purchase_records,total_spending_usd,avg_spending_per_respondent,median_spending_per_respondent,avg_purchase_frequency,median_purchase_frequency,known_category_records,unknown_category_records,category_coverage_pct,small_group
+Female,2589,1053719,23117668.27,8929.1882,5937.88,406.9985,272.0,1000483,53236,94.9478,false
+Male,2310,723319,19263605.25,8339.2231,5335.665,313.1251,186.0,688882,34437,95.239,false
+Other,116,32385,715338.76,6166.7134,3998.825,279.181,156.5,30928,1457,95.501,false
+Prefer not to say,11,1370,29017.48,2637.9527,2978.52,124.5455,112.0,1265,105,92.3358,false
